@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>Pocket Tracker — Flipkart · Amazon · Cashify</title>
+<style>
+  :root{
+    --fg:#f5f7fa;
+    --muted:#98a2b3;
+    --blue:#0A84FF;
+    --blue-deep:#0A74E0;
+    --green:#34C759;
+    --red:#FF453A;
+    --glass-bg:rgba(255,255,255,.07);
+    --stroke:rgba(255,255,255,.12);
+    --stroke-top:rgba(255,255,255,.24);
+    --card-w: 340px;
+    --spring: cubic-bezier(.34,1.56,.64,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+
+  @property --glow {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(40,116,240,.20);
+  }
+
+  body{
+    margin:0;min-height:100vh;overflow-x:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--fg);
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    --glow: rgba(40,116,240,.20);
+    transition: --glow .65s ease;
+    background:
+      radial-gradient(1000px 640px at 12% -12%, var(--glow), transparent 62%),
+      radial-gradient(820px 600px at 92% 4%, rgba(110,110,255,.14), transparent 58%),
+      radial-gradient(950px 720px at 50% 118%, rgba(0,150,170,.13), transparent 62%),
+      #07080a;
+    background-attachment:fixed;
+  }
+
+  /* ---------- LIQUID GLASS ---------- */
+  .glass{
+    background:var(--glass-bg);
+    backdrop-filter:blur(18px) saturate(180%);
+    -webkit-backdrop-filter:blur(18px) saturate(180%);
+    border:1px solid var(--stroke);
+    border-top-color:var(--stroke-top);
+    box-shadow:0 8px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.10);
+  }
+
+  .page{max-width:1060px;margin:0 auto;padding:16px}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky;top:14px;z-index:60;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 12px 10px 14px;border-radius:999px;margin-bottom:28px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{
+    width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;
+    color:#fff;
+    background:linear-gradient(135deg,#0A84FF,#5E5CE6);
+    box-shadow:0 4px 16px rgba(10,132,255,.40), inset 0 1px 0 rgba(255,255,255,.30);
+  }
+  .logo svg{width:20px;height:20px;display:block}
+  .brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  .tag{margin:1px 0 0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--fg);
+    padding:10px 18px;border-radius:999px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.08);
+    transition:background .2s,transform .15s,box-shadow .2s;
+  }
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{
+    background:var(--blue);border-color:transparent;color:#fff;
+    box-shadow:0 4px 18px rgba(10,132,255,.40);
+  }
+  .btn.primary:hover{background:var(--blue-deep)}
+  .btn.full{width:100%;padding:13px;border-radius:16px;font-size:15px}
+  .btn.text{background:transparent;border:0;color:var(--blue);margin-top:6px}
+  .btn.text:hover{background:rgba(10,132,255,.10)}
+  .btn.destructive{color:var(--red)}
+  .btn.destructive:hover{background:rgba(255,69,58,.10)}
+
+  .chip{
+    display:flex;align-items:center;gap:8px;cursor:pointer;
+    padding:6px 14px 6px 6px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;
+    color:var(--fg);border:1px solid var(--stroke);background:rgba(255,255,255,.09);
+    transition:background .2s,transform .15s;
+  }
+  .chip:hover{background:rgba(255,255,255,.16)}
+  .chip:active{transform:scale(.97)}
+  .avatar{
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+    font-size:12px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#0A84FF,#5E5CE6);
+    background-size:cover;background-position:center;background-repeat:no-repeat;
+    overflow:hidden;flex:0 0 28px;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{margin-bottom:22px}
+  .hero h1{
+    font-size:clamp(30px,5vw,40px);font-weight:700;letter-spacing:-.03em;
+    margin:4px 0 8px;line-height:1.1;
+  }
+  .lead{margin:0 0 22px;font-size:15px;line-height:1.6;color:var(--muted);max-width:58ch}
+
+  .searchbar{position:relative;max-width:560px}
+  .searchbar input{
+    width:100%;height:50px;padding:0 56px 0 46px;
+    font:inherit;font-size:15px;color:var(--fg);
+    border-radius:16px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.07);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    outline:none;transition:border-color .2s,background .2s,box-shadow .2s;
+  }
+  .searchbar input::placeholder{color:#7d8798}
+  .searchbar input:focus{
+    border-color:var(--blue);background:rgba(255,255,255,.10);
+    box-shadow:0 0 0 4px rgba(10,132,255,.18);
+  }
+  .search-icon{
+    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    color:var(--muted);pointer-events:none;display:grid;place-items:center;
+  }
+  .search-go{
+    position:absolute;right:7px;top:7px;width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;border:0;
+    background:var(--blue);color:#fff;
+    box-shadow:0 3px 12px rgba(10,132,255,.45);
+    transition:background .2s,transform .15s;
+  }
+  .search-go:hover{background:var(--blue-deep)}
+  .search-go:active{transform:scale(.92)}
+
+  /* ---------- SWIPE DECK ---------- */
+  .deck-viewport{
+    overflow:hidden;
+    margin: 8px -16px 0;
+    padding: 10px 0 22px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .deck-viewport.grabbing{cursor: grabbing}
+
+  .deck-track{
+    display:flex;
+    gap:16px;
+    padding-inline: calc(50% - var(--card-w) / 2);
+    will-change: transform;
+    transition: transform .62s var(--spring);
+  }
+  .deck-track.dragging{transition: none}
+
+  .store{
+    flex: 0 0 var(--card-w);
+    width: var(--card-w);
+    display:flex;flex-direction:column;padding:22px;border-radius:26px;
+    color:inherit;
+    overflow:hidden;
+    transform: scale(.92);
+    opacity: .62;
+    transition:
+      transform .55s var(--spring),
+      opacity .45s ease,
+      border-color .35s ease,
+      box-shadow .35s ease;
+    cursor: pointer;
+  }
+  .store.active{
+    transform: scale(1);
+    opacity: 1;
+    border-color: rgba(255,255,255,.22);
+    box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+  }
+
+  .store-icon{
+    width:56px;height:56px;margin-bottom:16px;display:block;
+    filter:drop-shadow(0 6px 16px var(--gs, rgba(0,0,0,.4)));
+    pointer-events:none;
+  }
+  .store-icon svg{width:100%;height:100%;display:block}
+  .store h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em;pointer-events:none}
+  .store p{margin:6px 0 18px;font-size:13.5px;line-height:1.55;color:var(--muted);pointer-events:none}
+
+  .go{
+    margin-top:auto;
+    align-self:flex-start;
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:13.5px;font-weight:600;color:var(--ac);
+    text-decoration:none;
+    padding:8px 12px;
+    margin-left:-12px;
+    border-radius:10px;
+    transition: gap .25s, background .2s;
+  }
+  .go:hover{ gap:8px; background: rgba(255,255,255,.06); }
+  .go:active{ transform: scale(.96); }
+
+  /* ---------- PAGE DOTS ---------- */
+  .dots{
+    display:flex;justify-content:center;align-items:center;gap:8px;
+    margin-top: 6px;margin-bottom: 12px;
+  }
+  .dot{
+    width:8px;height:8px;padding:0;border:0;border-radius:5px;cursor:pointer;
+    background: rgba(255,255,255,.28);
+    transition: background .25s ease, width .45s var(--spring);
+  }
+  .dot:hover{ background: rgba(255,255,255,.55); }
+  .dot.active{
+    width:22px;
+    background: rgba(255,255,255,.92);
+  }
+
+  /* ---------- MODAL ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;
+    background:rgba(0,0,0,.52);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
+  }
+  .overlay.open{opacity:1;visibility:visible}
+  .modal{
+    width:min(430px,100%);padding:26px;border-radius:32px;
+    transform:translateY(18px) scale(.97);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    max-height:92vh;overflow-y:auto;
+  }
+  .overlay.open .modal{transform:none}
+  .x{
+    position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;color:var(--muted);
+    background:rgba(255,255,255,.10);border:1px solid var(--stroke);
+    transition:background .2s,color .2s;
+  }
+  .x:hover{background:rgba(255,255,255,.18);color:#fff}
+
+  .modal h2{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.03em}
+  .sub{margin:0 0 22px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+
+  .field{display:block;margin-bottom:14px}
+  .field span{
+    display:block;font-size:11.5px;font-weight:600;color:var(--muted);
+    letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;
+  }
+  .field input{
+    width:100%;height:50px;padding:0 16px;
+    font:inherit;font-size:15px;color:var(--fg);
+    border-radius:14px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.06);outline:none;
+    transition:border-color .2s,background .2s,box-shadow .2s;
+  }
+  .field input::placeholder{color:#7d8798}
+  .field input:focus{
+    border-color:var(--blue);background:rgba(255,255,255,.09);
+    box-shadow:0 0 0 4px rgba(10,132,255,.18);
+  }
+
+  /* ---------- TOGGLE ---------- */
+  .toggle-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:2px 0 18px;font-size:14.5px;cursor:pointer;user-select:none;
+  }
+  .toggle{position:relative;width:51px;height:31px;flex:0 0 51px}
+  .toggle input{position:absolute;inset:0;opacity:0;margin:0;z-index:2;cursor:pointer}
+  .toggle-track{
+    position:absolute;inset:0;border-radius:999px;
+    background:rgba(255,255,255,.18);transition:background .25s;
+  }
+  .toggle-knob{
+    position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .toggle input:checked ~ .toggle-track{background:var(--green)}
+  .toggle input:checked ~ .toggle-knob{transform:translateX(20px)}
+  .toggle input:focus-visible ~ .toggle-track{box-shadow:0 0 0 4px rgba(52,199,89,.25)}
+
+  /* ---------- PROFILE ---------- */
+  .profile-head{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+  .big-avatar{
+    width:72px;height:72px;flex:0 0 72px;border-radius:24px;display:grid;place-items:center;
+    font-size:26px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#0A84FF,#5E5CE6);
+    background-size:cover;background-position:center;background-repeat:no-repeat;
+    box-shadow:0 10px 26px rgba(10,132,255,.42), inset 0 1px 0 rgba(255,255,255,.30);
+    overflow:hidden;
+  }
+  .profile-head h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+  .mail{margin:3px 0 0;font-size:13px;color:var(--muted);word-break:break-all}
+
+  .group{
+    border-radius:22px;background:rgba(255,255,255,.06);
+    border:1px solid var(--stroke);overflow:hidden;margin-bottom:18px;
+  }
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 16px;font-size:14.5px;
+  }
+  .row + .row{border-top:1px solid rgba(255,255,255,.08)}
+  .row span{color:var(--muted)}
+  .row b{font-weight:600;text-align:right}
+
+  /* ---------- EDIT AVATAR ---------- */
+  .avatar-edit{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    margin-bottom:20px;
+  }
+  .avatar-wrap{position:relative;width:88px;height:88px}
+  .avatar-wrap .big-avatar{
+    width:88px;height:88px;flex:0 0 88px;border-radius:28px;font-size:31px;
+  }
+  .cam-btn{
+    position:absolute;right:-6px;bottom:-6px;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;border:0;
+    background:var(--blue);color:#fff;
+    box-shadow:0 4px 14px rgba(10,132,255,.5), 0 0 0 3px rgba(7,8,10,.9);
+    transition:background .2s,transform .15s;
+  }
+  .cam-btn:hover{background:var(--blue-deep)}
+  .cam-btn:active{transform:scale(.92)}
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;z-index:200;
+    transform:translate(-50%,24px);opacity:0;pointer-events:none;
+    padding:12px 22px;border-radius:999px;font-size:13.5px;font-weight:600;
+    background:rgba(28,28,32,.78);
+    border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+    transition:opacity .28s,transform .28s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- ENTRANCE ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .nav,.hero,.deck-viewport,.dots{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+  .hero{animation-delay:.05s}
+  .deck-viewport{animation-delay:.1s}
+  .dots{animation-delay:.16s}
+
+  button:focus-visible,a:focus-visible,.store:focus-visible{
+    outline:2px solid rgba(10,132,255,.65);outline-offset:2px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:420px){
+    :root{ --card-w: calc(100vw - 70px); }
+    .page{padding:10px}
+    .nav{top:8px}
+    .tag{display:none}
+    .chip #chipName{display:none}
+    .chip{padding:6px}
+    .store{padding:19px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- NAV -->
+  <header class="nav glass">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="7" width="18" height="13" rx="3"/>
+          <path d="M16 7V5.5A2.5 2.5 0 0 0 13.5 3h-3A2.5 2.5 0 0 0 8 5.5V7"/>
+          <path d="M3 12.5h18"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Pocket Tracker</h1>
+        <p class="tag">Flipkart · Amazon · Cashify</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn primary" id="loginBtn">Log In</button>
+      <button class="chip" id="profileBtn" hidden>
+        <span class="avatar" id="chipAvatar">U</span>
+        <span id="chipName">User</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Stores</h1>
+    <p class="lead">Swipe between stores — one smooth gesture, three apps. Log in once and you'll never be asked again.</p>
+
+    <form class="searchbar" id="searchForm">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
+      </span>
+      <input id="q" type="text" placeholder="Search the active store…" autocomplete="off" aria-label="Search">
+      <button class="search-go" type="submit" aria-label="Search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- SWIPE DECK -->
+  <section class="deck-viewport" id="deck" aria-roledescription="carousel" aria-label="Stores">
+    <div class="deck-track" id="deckTrack">
+
+      <!-- FLIPKART -->
+      <div class="store glass active" data-store="flipkart" data-index="0" style="--ac:#5aa2ff;--gs:rgba(40,116,240,.45)">
+        <span class="store-icon">
+          <svg viewBox="0 0 48 48" role="img" aria-label="Flipkart logo">
+            <defs>
+              <linearGradient id="fkGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2874F0"/><stop offset="1" stop-color="#1A5FD0"/>
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="13" fill="url(#fkGrad)"/>
+            <text x="24" y="24" text-anchor="middle" dominant-baseline="central"
+                  font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"
+                  font-size="26" font-weight="700" fill="#fff">f</text>
+            <path d="M14 38.5c6.4 2.6 13.8 2.6 20 0" stroke="#FFE11B" stroke-width="2.6"
+                  fill="none" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h3>Flipkart</h3>
+        <p>Mobiles, electronics, fashion — fast delivery and big offers.</p>
+        <a class="go" href="https://www.flipkart.com/" target="_blank" rel="noopener noreferrer">
+          Open
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <!-- AMAZON -->
+      <div class="store glass" data-store="amazon" data-index="1" style="--ac:#ffb347;--gs:rgba(255,153,0,.40)">
+        <span class="store-icon">
+          <svg viewBox="0 0 48 48" role="img" aria-label="Amazon logo">
+            <defs>
+              <linearGradient id="amzGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#232F3E"/><stop offset="1" stop-color="#131A22"/>
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="13" fill="url(#amzGrad)"/>
+            <text x="24" y="23" text-anchor="middle" dominant-baseline="central"
+                  font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"
+                  font-size="25" font-weight="700" fill="#fff">a</text>
+            <path d="M13 30.5c5.6 4.3 15.4 4.3 21 0" stroke="#FF9900" stroke-width="2.7"
+                  fill="none" stroke-linecap="round"/>
+            <path d="M34 30.5l-3.4 2.6M34 30.5l-3.9-1.5" stroke="#FF9900" stroke-width="2.7"
+                  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <h3>Amazon</h3>
+        <p>Prime deals, gadgets and everything else — quick delivery.</p>
+        <a class="go" href="https://www.amazon.in/" target="_blank" rel="noopener noreferrer">
+          Open
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <!-- CASHIFY -->
+      <div class="store glass" data-store="cashify" data-index="2" style="--ac:#2dd4bf;--gs:rgba(0,194,168,.40)">
+        <span class="store-icon">
+          <svg viewBox="0 0 48 48" role="img" aria-label="Cashify logo">
+            <defs>
+              <linearGradient id="cshGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#00C2A8"/><stop offset="1" stop-color="#009E8A"/>
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="13" fill="url(#cshGrad)"/>
+            <text x="24" y="24" text-anchor="middle" dominant-baseline="central"
+                  font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"
+                  font-size="26" font-weight="700" fill="#fff">C</text>
+            <path d="M15 36c6.6 3.4 14.2 3 20-2" stroke="#E6FFF9" stroke-width="2.6"
+                  fill="none" stroke-linecap="round"/>
+            <path d="M35 34l-3.4 3.2M35 34l-3.2-3.4" stroke="#E6FFF9" stroke-width="2.6"
+                  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <h3>Cashify</h3>
+        <p>Sell your old phone, buy a refurbished one for less.</p>
+        <a class="go" href="https://www.cashify.in/" target="_blank" rel="noopener noreferrer">
+          Open
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PAGE DOTS -->
+  <div class="dots" id="dots" role="tablist" aria-label="Store page">
+    <button class="dot active" data-index="0" role="tab" aria-label="Flipkart" aria-selected="true"></button>
+    <button class="dot" data-index="1" role="tab" aria-label="Amazon" aria-selected="false"></button>
+    <button class="dot" data-index="2" role="tab" aria-label="Cashify" aria-selected="false"></button>
+  </div>
+
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-label="Log in">
+    <button class="x" data-close aria-label="Close">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2>Welcome</h2>
+    <p class="sub">Log in once — your session is saved and you won't be asked again.</p>
+
+    <form id="loginForm" novalidate>
+      <label class="field">
+        <span>Name</span>
+        <input id="nameInput" type="text" placeholder="Your name" autocomplete="name">
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email">
+      </label>
+
+      <label class="toggle-row">
+        <span>Remember on this device</span>
+        <span class="toggle">
+          <input type="checkbox" id="rememberInput" checked>
+          <span class="toggle-track"></span>
+          <span class="toggle-knob"></span>
+        </span>
+      </label>
+
+      <button class="btn primary full" type="submit">Log In</button>
+      <button class="btn text full" type="button" id="guestBtn">Continue as guest</button>
+    </form>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="overlay" id="profileOverlay">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-label="Profile">
+    <button class="x" data-close aria-label="Close">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <div class="profile-head">
+      <div class="big-avatar" id="bigAvatar">U</div>
+      <div>
+        <h2 id="pName">User</h2>
+        <p class="mail" id="pEmail">—</p>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="row"><span>Visits</span><b id="pVisits">1</b></div>
+      <div class="row"><span>Member since</span><b id="pJoined">—</b></div>
+      <div class="row"><span>Last login</span><b id="pLast">—</b></div>
+      <div class="row"><span>Saved on</span><b id="pStore">—</b></div>
+    </div>
+
+    <button class="btn primary full" id="editProfileBtn">Edit Profile</button>
+    <button class="btn full" id="closeProfile" style="margin-top:10px">Continue Shopping</button>
+    <button class="btn text full destructive" id="logoutBtn">Log Out</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="overlay" id="editOverlay">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-label="Edit profile">
+    <button class="x" data-close aria-label="Close">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <h2>Edit Profile</h2>
+    <p class="sub">Update your name, email and photo.</p>
+
+    <div class="avatar-edit">
+      <div class="avatar-wrap">
+        <div class="big-avatar" id="editAvatar">U</div>
+        <button class="cam-btn" id="changePhotoBtn" aria-label="Change photo" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </button>
+      </div>
+      <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <button class="btn text destructive" id="removePhotoBtn" type="button" hidden>Remove Photo</button>
+    </div>
+
+    <form id="editForm" novalidate>
+      <label class="field">
+        <span>Name</span>
+        <input id="editName" type="text" placeholder="Your name" autocomplete="name">
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input id="editEmail" type="email" placeholder="you@example.com" autocomplete="email">
+      </label>
+
+      <button class="btn primary full" type="submit">Save Changes</button>
+      <button class="btn text full" id="cancelEdit" type="button">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LS = "pockettracker.user";
+  var SS = "pockettracker.user.session";
+
+  /* =========================================================
+     AUTH / PROFILE — unchanged from previous version
+     ========================================================= */
+
+  var loginBtn     = document.getElementById("loginBtn");
+  var profileBtn   = document.getElementById("profileBtn");
+  var chipAvatar   = document.getElementById("chipAvatar");
+  var chipName     = document.getElementById("chipName");
+
+  var loginOverlay   = document.getElementById("loginOverlay");
+  var profileOverlay = document.getElementById("profileOverlay");
+  var editOverlay    = document.getElementById("editOverlay");
+
+  var loginForm    = document.getElementById("loginForm");
+  var nameInput    = document.getElementById("nameInput");
+  var emailInput   = document.getElementById("emailInput");
+  var rememberInput= document.getElementById("rememberInput");
+  var guestBtn     = document.getElementById("guestBtn");
+
+  var bigAvatar = document.getElementById("bigAvatar");
+  var pName     = document.getElementById("pName");
+  var pEmail    = document.getElementById("pEmail");
+  var pVisits   = document.getElementById("pVisits");
+  var pJoined   = document.getElementById("pJoined");
+  var pLast     = document.getElementById("pLast");
+  var pStore    = document.getElementById("pStore");
+
+  var editProfileBtn = document.getElementById("editProfileBtn");
+  var closeProfile   = document.getElementById("closeProfile");
+  var logoutBtn      = document.getElementById("logoutBtn");
+
+  var editAvatar     = document.getElementById("editAvatar");
+  var editName       = document.getElementById("editName");
+  var editEmail      = document.getElementById("editEmail");
+  var editForm       = document.getElementById("editForm");
+  var avatarFile     = document.getElementById("avatarFile");
+  var changePhotoBtn = document.getElementById("changePhotoBtn");
+  var removePhotoBtn = document.getElementById("removePhotoBtn");
+  var cancelEdit     = document.getElementById("cancelEdit");
+
+  var toastEl = document.getElementById("toast");
+
+  var user = null;
+  var editAvatarData = null;
+
+  function readUser() {
+    try {
+      return JSON.parse(localStorage.getItem(LS) || sessionStorage.getItem(SS) || "null");
+    } catch (e) { return null; }
+  }
+  function writeUser(u, remember) {
+    var s = JSON.stringify(u);
+    if (remember) { localStorage.setItem(LS, s); sessionStorage.removeItem(SS); }
+    else { sessionStorage.setItem(SS, s); localStorage.removeItem(LS); }
+  }
+  function persist() {
+    if (!user) return;
+    var s = JSON.stringify(user);
+    if (localStorage.getItem(LS)) localStorage.setItem(LS, s);
+    else sessionStorage.setItem(SS, s);
+  }
+  function clearUser() {
+    localStorage.removeItem(LS); sessionStorage.removeItem(SS);
+  }
+  function initials(name) {
+    var n = (name || "U").trim();
+    if (!n) return "U";
+    return n.split(/\s+/).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join("");
+  }
+  function fmtDate(ts) {
+    if (!ts) return "—";
+    try { return new Date(ts).toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric"}); }
+    catch (e) { return "—"; }
+  }
+  function fmtTime(ts) {
+    if (!ts) return "—";
+    try { return new Date(ts).toLocaleString("en-US",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
+    catch (e) { return "—"; }
+  }
+  function paintAvatar(el, u) {
+    if (u && u.avatar) {
+      el.textContent = "";
+      el.style.backgroundImage = "url(" + u.avatar + ")";
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+      el.style.backgroundRepeat = "no-repeat";
+    } else {
+      el.style.backgroundImage = "";
+      el.textContent = initials(u ? u.name : "U");
+    }
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  function openModal(el) { el.classList.add("open"); }
+  function closeModal(el) { el.classList.remove("open"); }
+
+  document.querySelectorAll("[data-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () { closeModal(btn.closest(".overlay")); });
+  });
+  document.querySelectorAll(".overlay").forEach(function (ov) {
+    ov.addEventListener("click", function (e) { if (e.target === ov) closeModal(ov); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeModal(loginOverlay); closeModal(profileOverlay); closeModal(editOverlay);
+    }
+  });
+
+  function renderAuth() {
+    if (user) {
+      loginBtn.hidden = true;
+      profileBtn.hidden = false;
+      chipName.textContent = user.name.split(" ")[0];
+      paintAvatar(chipAvatar, user);
+    } else {
+      loginBtn.hidden = false;
+      profileBtn.hidden = true;
+    }
+  }
+  function renderProfile() {
+    if (!user) return;
+    paintAvatar(bigAvatar, user);
+    pName.textContent   = user.name;
+    pEmail.textContent  = user.email;
+    pVisits.textContent = user.visits || 1;
+    pJoined.textContent = fmtDate(user.joined);
+    pLast.textContent   = fmtTime(user.lastSeen);
+    pStore.textContent  = localStorage.getItem(LS) ? "This device" : "This session";
+  }
+
+  user = readUser();
+  if (user) {
+    var remembered = !!localStorage.getItem(LS);
+    user.visits   = (user.visits || 0) + 1;
+    user.lastSeen = Date.now();
+    writeUser(user, remembered);
+    renderAuth(); renderProfile();
+  } else {
+    renderAuth();
+  }
+
+  loginBtn.addEventListener("click", function () {
+    openModal(loginOverlay);
+    setTimeout(function () { nameInput.focus(); }, 250);
+  });
+
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name  = nameInput.value.trim();
+    var email = emailInput.value.trim();
+    if (name.length < 2) { toast("Name must be at least 2 characters"); nameInput.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast("That email doesn't look right"); emailInput.focus(); return; }
+
+    user = { name: name, email: email, joined: Date.now(), visits: 1, lastSeen: Date.now(), avatar: null };
+    writeUser(user, rememberInput.checked);
+    renderAuth(); renderProfile();
+    closeModal(loginOverlay);
+    toast("Welcome, " + name.split(" ")[0] + " 👋");
+    loginForm.reset(); rememberInput.checked = true;
+  });
+
+  guestBtn.addEventListener("click", function () {
+    closeModal(loginOverlay);
+    toast("Guest mode — you can log in anytime");
+  });
+
+  profileBtn.addEventListener("click", function () { renderProfile(); openModal(profileOverlay); });
+  closeProfile.addEventListener("click", function () { closeModal(profileOverlay); });
+  logoutBtn.addEventListener("click", function () {
+    clearUser(); user = null; renderAuth();
+    closeModal(profileOverlay);
+    toast("Logged out. See you soon 👋");
+  });
+
+  editProfileBtn.addEventListener("click", function () {
+    if (!user) return;
+    closeModal(profileOverlay);
+    editName.value = user.name;
+    editEmail.value = user.email;
+    editAvatarData = user.avatar || null;
+    paintAvatar(editAvatar, { name: user.name, avatar: editAvatarData });
+    removePhotoBtn.hidden = !editAvatarData;
+    openModal(editOverlay);
+    setTimeout(function () { editName.focus(); }, 250);
+  });
+  editName.addEventListener("input", function () {
+    paintAvatar(editAvatar, { name: editName.value || "U", avatar: editAvatarData });
+  });
+  changePhotoBtn.addEventListener("click", function () { avatarFile.click(); });
+  avatarFile.addEventListener("change", function () {
+    var f = avatarFile.files && avatarFile.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast("Please choose an image file"); avatarFile.value = ""; return; }
+    if (f.size > 8 * 1024 * 1024) { toast("Image must be under 8MB"); avatarFile.value = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var MAX = 256;
+        var scale = Math.min(1, MAX / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        var ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        var dataUrl;
+        try { dataUrl = c.toDataURL("image/jpeg", 0.82); }
+        catch (err) { dataUrl = reader.result; }
+        editAvatarData = dataUrl;
+        paintAvatar(editAvatar, { name: editName.value || "U", avatar: editAvatarData });
+        removePhotoBtn.hidden = false;
+        toast("Photo updated — save to apply");
+      };
+      img.onerror = function () { toast("Couldn't load that image"); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+    avatarFile.value = "";
+  });
+  removePhotoBtn.addEventListener("click", function () {
+    editAvatarData = null;
+    paintAvatar(editAvatar, { name: editName.value || "U", avatar: null });
+    removePhotoBtn.hidden = true;
+    toast("Photo removed — save to apply");
+  });
+  cancelEdit.addEventListener("click", function () { closeModal(editOverlay); });
+  editForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name  = editName.value.trim();
+    var email = editEmail.value.trim();
+    if (name.length < 2) { toast("Name must be at least 2 characters"); editName.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast("That email doesn't look right"); editEmail.focus(); return; }
+    user.name = name; user.email = email; user.avatar = editAvatarData;
+    persist(); renderAuth(); renderProfile();
+    closeModal(editOverlay);
+    toast("Profile saved ✅");
+  });
+
+  /* =========================================================
+     SWIPE DECK
+     ========================================================= */
+
+  var deck     = document.getElementById("deck");
+  var track    = document.getElementById("deckTrack");
+  var cards    = Array.prototype.slice.call(track.querySelectorAll(".store"));
+  var dots     = Array.prototype.slice.call(document.querySelectorAll(".dot"));
+  var searchForm = document.getElementById("searchForm");
+  var qInput     = document.getElementById("q");
+
+  var currentIndex = 0;
+  var activeStore  = "flipkart";
+
+  var CARD_W = 340;
+  var GAP = 16;
+  var PITCH = CARD_W + GAP;
+
+  var currentTranslate = 0;
+
+  var dragging = false;
+  var isHorizontal = null;
+  var startX = 0, startY = 0, startTime = 0;
+  var startTranslate = 0;
+  var swallowingClick = false;
+
+  var glows = [
+    "rgba(40,116,240,.20)",   // flipkart blue
+    "rgba(255,153,0,.18)",    // amazon orange
+    "rgba(0,194,168,.18)"     // cashify teal
+  ];
+
+  function setGlow(i) {
+    try { document.body.style.setProperty("--glow", glows[i]); } catch (e) {}
+  }
+
+  function measure() {
+    var first = cards[0];
+    if (!first) return;
+    var rect = first.getBoundingClientRect();
+    if (rect.width > 0) CARD_W = rect.width;
+    var cs = getComputedStyle(track);
+    GAP = parseFloat(cs.columnGap || cs.gap) || 16;
+    PITCH = CARD_W + GAP;
+
+    track.style.paddingLeft  = "calc(50% - " + (CARD_W / 2) + "px)";
+    track.style.paddingRight = "calc(50% - " + (CARD_W / 2) + "px)";
+
+    currentTranslate = -currentIndex * PITCH;
+    track.style.transform = "translate3d(" + currentTranslate + "px,0,0)";
+  }
+
+  function setActive(i) {
+    currentIndex = i;
+    cards.forEach(function (c, idx) {
+      c.classList.toggle("active", idx === i);
+      c.setAttribute("aria-selected", idx === i ? "true" : "false");
+    });
+    dots.forEach(function (d, idx) {
+      d.classList.toggle("active", idx === i);
+      d.setAttribute("aria-selected", idx === i ? "true" : "false");
+    });
+    activeStore = cards[i].dataset.store;
+    setGlow(i);
+  }
+
+  function goTo(i, animate) {
+    if (animate === undefined) animate = true;
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    currentTranslate = -i * PITCH;
+    track.classList.toggle("dragging", !animate);
+    // force reflow so transition triggers properly if needed
+    if (animate) {
+      // eslint-disable-next-line no-unused-expressions
+      track.offsetHeight;
+    }
+    track.style.transform = "translate3d(" + currentTranslate + "px,0,0)";
+    setActive(i);
+  }
+
+  /* ----- POINTER EVENTS ----- */
+  deck.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    // don't start drag if the user is on a dot — but dots are outside deck,
+    // so not needed here. Just avoid text selection on links:
+    dragging = true;
+    isHorizontal = null;
+    startX = e.clientX;
+    startY = e.clientY;
+    startTime = Date.now();
+    startTranslate = currentTranslate;
+    track.classList.add("dragging");
+    deck.classList.add("grabbing");
+  });
+
+  deck.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+
+    if (isHorizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      isHorizontal = Math.abs(dx) > Math.abs(dy);
+      if (isHorizontal) {
+        try { deck.setPointerCapture(e.pointerId); } catch (err) {}
+      } else {
+        // vertical scroll — bail out
+        dragging = false;
+        track.classList.remove("dragging");
+        deck.classList.remove("grabbing");
+        return;
+      }
+    }
+
+    if (!isHorizontal) return;
+
+    var tx = startTranslate + dx;
+    var minTx = -(cards.length - 1) * PITCH;
+    var maxTx = 0;
+
+    // rubber band at edges
+    if (tx > maxTx) tx = maxTx + (tx - maxTx) * 0.35;
+    if (tx < minTx) tx = minTx + (tx - minTx) * 0.35;
+
+    currentTranslate = tx;
+    track.style.transform = "translate3d(" + tx + "px,0,0)";
+  });
+
+  deck.addEventListener("pointerup", function (e) {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove("dragging");
+    deck.classList.remove("grabbing");
+
+    if (isHorizontal) {
+      swallowingClick = true;
+      setTimeout(function () { swallowingClick = false; }, 300);
+
+      var dx = e.clientX - startX;
+      var dt = Math.max(Date.now() - startTime, 1);
+      var velocity = Math.abs(dx) / dt; // px per ms
+      var fastFlick = velocity > 0.4 && Math.abs(dx) > 15;
+      var passedThreshold = Math.abs(dx) > PITCH * 0.35;
+
+      var target = currentIndex;
+      if (fastFlick || passedThreshold) {
+        target = dx < 0 ? currentIndex + 1 : currentIndex - 1;
+      }
+      goTo(target);
+    }
+  });
+
+  deck.addEventListener("pointercancel", function () {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove("dragging");
+    deck.classList.remove("grabbing");
+    goTo(currentIndex);
+  });
+
+  /* ----- CLICK (tap to snap / link to open) ----- */
+  deck.addEventListener("click", function (e) {
+    if (swallowingClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    // Let "Open" links navigate freely
+    if (e.target.closest("a")) return;
+
+    var card = e.target.closest(".store");
+    if (!card) return;
+
+    var idx = parseInt(card.dataset.index, 10);
+    if (idx !== currentIndex) {
+      e.preventDefault();
+      goTo(idx);
+    }
+  }, true);
+
+  /* ----- DOTS ----- */
+  dots.forEach(function (dot, i) {
+    dot.addEventListener("click", function () { goTo(i); });
+  });
+
+  /* ----- SEARCH ----- */
+  searchForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = qInput.value.trim();
+    var enc = encodeURIComponent(q);
+    var url;
+    if (activeStore === "flipkart") {
+      url = q ? "https://www.flipkart.com/search?q=" + enc : "https://www.flipkart.com/";
+    } else if (activeStore === "amazon") {
+      url = q ? "https://www.amazon.in/s?k=" + enc : "https://www.amazon.in/";
+    } else {
+      url = "https://www.cashify.in/";
+      if (q) toast("Cashify doesn't support search — opening the homepage");
+    }
+    window.open(url, "_blank", "noopener");
+  });
+
+  /* ----- BOOT ----- */
+  measure();
+  setActive(0);
+  setGlow(0);
+
+  window.addEventListener("resize", function () {
+    measure();
+  });
+
+  // Some browsers fire resize on rotate / mobile chrome address bar resize —
+  // use ResizeObserver too for finer control
+  if (typeof ResizeObserver !== "undefined") {
+    var ro = new ResizeObserver(function () { measure(); });
+    ro.observe(deck);
+  }
+
+})();
+</script>
+</body>
+</html>
